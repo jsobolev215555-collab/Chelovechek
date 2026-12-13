@@ -176,22 +176,78 @@
   .zzz{animation:zfloat 3s linear infinite}
   .zzz:nth-child(2){animation-delay:1s}
   .zzz:nth-child(3){animation-delay:2s}
+
+  /* ===== комната на весь экран ===== */
+  html,body{height:100%;overflow:hidden}
+  body{padding:0;margin:0;display:block;
+    background:radial-gradient(120% 90% at 50% 10%,#F3E9D9 0%,#E7DAC5 55%,#DCCDB3 100%)}
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .frame{position:relative;width:min(100vw,150vh);height:min(66.667vw,100vh);
+    border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(60,44,28,.22)}
+  .room{display:block;width:100%;height:100%}
+  .hot{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:16px;
+    transition:background .15s,box-shadow .15s}
+  .hot:hover{background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 2px rgba(196,103,74,.42)}
+  .hot:focus-visible{outline:2px solid #C4674A;outline-offset:2px}
+  #charHot{border-radius:40% 40% 26% 26%}
+
+  .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    padding:18px 24px;pointer-events:none;z-index:5}
+  .top > *{pointer-events:auto}
+  .top .date{margin:0}
+  .top h1{margin:2px 0 0;font-size:19px}
+  .clock{font-family:var(--serif);font-size:30px;line-height:1;display:block;text-align:right}
+  .nowact{font-size:11px;color:#8B8174;text-align:right;margin-top:3px}
+
+  .badge{position:fixed;right:22px;bottom:22px;z-index:5;display:flex;align-items:center;gap:8px;
+    background:#2E2922;color:#F6F0E4;border:0;border-radius:99px;padding:9px 14px;cursor:pointer;
+    font:inherit;box-shadow:0 8px 24px rgba(46,41,34,.25)}
+  .badge b{font-family:var(--serif);font-size:17px;font-weight:400}
+  .badge span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+
+  .hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;
+    font-size:12px;color:#7A6E5C;background:rgba(255,253,247,.82);padding:7px 14px;border-radius:99px;
+    backdrop-filter:blur(6px);transition:opacity .8s;pointer-events:none}
+  .hint.fade{opacity:0}
+
+  .sheet-wrap{position:fixed;inset:0;z-index:20;display:none}
+  .sheet-wrap.open{display:block}
+  .backdrop{position:absolute;inset:0;background:rgba(46,41,34,.32);backdrop-filter:blur(3px)}
+  .sheet{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);
+    padding:26px 22px;overflow:auto;box-shadow:-24px 0 70px rgba(46,41,34,.22);animation:slide .22s ease-out}
+  @keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+  .sheet-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--line);background:#FFFDF7;cursor:pointer;font:inherit;color:#6E6456}
+  .pane{display:none}
+  .pane.on{display:block}
+  .sheet .card{margin:0 0 16px}
+  .sheet h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 14px;font-weight:400}
+
+  .charmenu{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:15;
+    display:none;gap:6px;background:#FFFDF7;border:1px solid var(--line);border-radius:16px;padding:8px;
+    box-shadow:0 16px 40px rgba(46,41,34,.2)}
+  .charmenu.open{display:flex}
+  .charmenu button{font:inherit;font-size:12px;border:1px solid var(--line);background:#FBF7EE;
+    color:#4B4438;padding:7px 11px;border-radius:99px;cursor:pointer}
+  .charmenu button:hover{background:#F3EAD8}
+
+  @media (max-width:700px){
+    .sheet{top:auto;left:0;right:0;bottom:0;width:100%;height:84vh;border-radius:22px 22px 0 0;
+      padding:22px 18px 28px;box-shadow:0 -20px 60px rgba(46,41,34,.24);animation:up .22s ease-out}
+    .top{padding:14px 16px}
+    .top h1{font-size:16px}
+    .clock{font-size:24px}
+    .hint{font-size:11px;bottom:70px}
+    .badge{bottom:16px;right:16px}
+  }
+  @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
-
-<div class="app" id="app">
-
-  <div class="topbar">
-    <div>
-      <div class="date" id="dateLine">сегодня</div>
-      <h1 id="greet">Доброе утро</h1>
-    </div>
-    <div class="streak"><b id="liveBadge">4</b><span>живёт</span></div>
-  </div>
-
-  <div class="scene">
-    <svg id="room" class="room" viewBox="0 0 390 260">
+<div class="stage">
+  <div class="frame">
+<svg id="room" class="room" viewBox="0 0 390 260">
       <defs>
         <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#232A4D"/><stop offset=".5" stop-color="#4A4270"/>
@@ -492,82 +548,132 @@
       </g>
 
       <rect id="nightTint" width="390" height="260" fill="#241F3A" opacity="0" pointer-events="none"/>
+    
+      <g id="calendar">
+        <rect x="246" y="36" width="46" height="56" rx="4" fill="#FFFDF7" stroke="#E3D2B8"/>
+        <path d="M246 40 a4 4 0 0 1 4 -4 h38 a4 4 0 0 1 4 4 v8 h-46z" fill="#C4674A"/>
+        <g fill="#D9CBB2">
+          <rect x="251" y="54" width="5" height="4" rx="1"/><rect x="259" y="54" width="5" height="4" rx="1"/>
+          <rect x="267" y="54" width="5" height="4" rx="1"/><rect x="275" y="54" width="5" height="4" rx="1"/>
+          <rect x="283" y="54" width="5" height="4" rx="1"/>
+          <rect x="251" y="62" width="5" height="4" rx="1"/><rect x="259" y="62" width="5" height="4" rx="1"/>
+          <rect x="267" y="62" width="5" height="4" rx="1"/><rect x="275" y="62" width="5" height="4" rx="1"/>
+          <rect x="283" y="62" width="5" height="4" rx="1"/>
+          <rect x="251" y="70" width="5" height="4" rx="1"/><rect x="259" y="70" width="5" height="4" rx="1"/>
+          <rect x="275" y="70" width="5" height="4" rx="1"/><rect x="283" y="70" width="5" height="4" rx="1"/>
+          <rect x="251" y="78" width="5" height="4" rx="1"/><rect x="259" y="78" width="5" height="4" rx="1"/>
+          <rect x="267" y="78" width="5" height="4" rx="1"/>
+        </g>
+        <circle cx="269.5" cy="72" r="3.4" fill="#C4674A"/>
+      </g>
     </svg>
-
-    <div class="hud"><b id="clock">07:05</b><i></i><span id="nowAct">просыпается</span></div>
+    <button class="hot" data-act="sleep"  style="left:1.5%;top:56.2%;width:24.6%;height:22.3%" aria-label="кровать"></button>
+    <button class="hot" data-act="gaze"   style="left:28.7%;top:10.8%;width:31.3%;height:48.4%" aria-label="окно"></button>
+    <button class="hot" data-act="eat"    style="left:59.5%;top:61.5%;width:18.5%;height:17%" aria-label="кухня"></button>
+    <button class="hot" data-act="work"   style="left:83.6%;top:56.9%;width:15.9%;height:21.6%" aria-label="стол"></button>
+    <button class="hot" data-act="guitar" style="left:13.3%;top:33.1%;width:10.3%;height:23.8%" aria-label="гитара"></button>
+    <button class="hot" data-panel="week"  style="left:62.6%;top:12.7%;width:12.8%;height:23.5%" aria-label="календарь"></button>
+    <button class="hot" data-panel="notes" style="left:10.5%;top:59%;width:6.2%;height:6.5%" aria-label="блокнот"></button>
+    <button class="hot" data-panel="live"  style="left:80.5%;top:43.8%;width:19.5%;height:11.5%" aria-label="полка"></button>
+    <button class="hot" data-panel="verse" style="left:25%;top:62.3%;width:5.5%;height:8.5%" aria-label="Библия"></button>
+    <button class="hot" id="charHot" style="left:38%;top:38%;width:13.3%;height:40%" aria-label="человечек"></button>
   </div>
+</div>
 
-  <div class="controls" id="controls"></div>
-
-  <div class="stats">
-    <div class="stat"><div class="ico">⚡</div><div class="val">72</div><div class="bar"><i style="width:72%;background:#D8A23F"></i></div><div class="lbl">дыхание</div></div>
-    <div class="stat"><div class="ico">🕯</div><div class="val">66</div><div class="bar"><i style="width:66%;background:#B08D67"></i></div><div class="lbl">тишина</div></div>
-    <div class="stat"><div class="ico">🎸</div><div class="val">81</div><div class="bar"><i style="width:81%;background:#C4674A"></i></div><div class="lbl">творчество</div></div>
-    <div class="stat"><div class="ico">🤝</div><div class="val">44</div><div class="bar"><i style="width:44%;background:#7E9270"></i></div><div class="lbl">близость</div></div>
-    <div class="stat"><div class="ico">🌱</div><div class="val" id="liveCount">4</div><div class="bar"><i id="liveBar" style="width:50%;background:#7E9270"></i></div><div class="lbl">живёт</div></div>
+<div class="top">
+  <div>
+    <div class="date" id="dateLine">сегодня</div>
+    <h1 id="greet">Добрый вечер</h1>
   </div>
-
-  <div class="feed">
-  <div class="card">
-    <h2>Живёт</h2>
-    <div class="live-row live" data-rhythm="14" data-last="17">
-      <span class="dot-live"></span><span>Диплом</span><em>ждёт проверки · 17 дней</em>
-    </div>
-    <div class="live-row live" data-rhythm="7" data-last="2">
-      <span class="dot-live"></span><span>Практика</span><em>1 ребёнок · 2 дня</em>
-    </div>
-    <div class="live-row live" data-rhythm="0" data-last="40">
-      <span class="dot-live"></span><span>Песни</span><em>для себя · по настроению</em>
-    </div>
-    <div class="live-row live" data-rhythm="30" data-last="20">
-      <span class="dot-live"></span><span>Сайт</span><em>опубликован</em>
-    </div>
-    <div class="live-row threshold">
-      <span class="dot-threshold"></span><span>На пороге</span><em>ещё не названо</em>
-    </div>
-    <div class="live-row idea" id="ideaRow">
-      <span class="dot-idea"></span><span>Проповедь о тревоге</span>
-      <button class="born-btn" id="bornBtn">оживить</button>
-    </div>
-    <p class="hint" id="liveHint">12 идей · 4 живут · 1 на пороге. Личное — не черновик.</p>
-    <p class="hint rhythm">Свой ритм у каждой вещи: песни — без срока, диплом — две недели. Нажми на живую вещь, чтобы отметить пульс.</p>
+  <div>
+    <b class="clock" id="clock">00:00</b>
+    <div class="nowact" id="nowAct">живёт</div>
   </div>
+</div>
 
-  <div class="card">
-    <h2>Закрыть день</h2>
-    <div class="pills" id="pills">
-      <div class="pill on" onclick="toggle(this)"><i class="dot">✓</i><span class="t">зарядка</span></div>
-      <div class="pill on" onclick="toggle(this)"><i class="dot">✓</i><span class="t">читал план</span></div>
-      <div class="pill" onclick="toggle(this)"><i class="dot">✓</i><span class="t">без телефона после 23</span></div>
+<button class="badge" id="liveBadgeBtn"><b id="liveBadge">4</b><span>живёт</span></button>
+<div class="hint" id="hint">нажми на предмет — он пойдёт и сделает</div>
+
+<div class="charmenu" id="charMenu">
+  <button data-act="wake">потянуться</button>
+  <button data-act="sport">зарядка</button>
+  <button data-act="squat">приседания</button>
+  <button data-act="pray">помолиться</button>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="sheet">
+    <button class="sheet-close" id="sheetClose" aria-label="закрыть">✕</button>
+
+    <div class="pane" id="pane-week">
+      <h3>Неделя</h3>
+      <div class="week" id="week"></div>
+      <p class="hint" style="position:static;transform:none;background:none;padding:14px 0 0;font-size:11.5px;color:#A2988A">
+        дни считаются сами, когда закрываешь день
+      </p>
     </div>
-    <div class="moods" id="moods">
-      <div class="m" onclick="mood(this)">😞</div><div class="m" onclick="mood(this)">😐</div>
-      <div class="m sel" onclick="mood(this)">🙂</div><div class="m" onclick="mood(this)">😌</div>
-      <div class="m" onclick="mood(this)">🤩</div>
+
+    <div class="pane" id="pane-live">
+      <h3>Живёт</h3>
+      <div class="live-row live" data-rhythm="14" data-last="17">
+        <span class="dot-live"></span><span>Диплом</span><em>ждёт проверки · 17 дней</em>
+      </div>
+      <div class="live-row live" data-rhythm="7" data-last="2">
+        <span class="dot-live"></span><span>Практика</span><em>1 ребёнок · 2 дня</em>
+      </div>
+      <div class="live-row live" data-rhythm="0" data-last="40">
+        <span class="dot-live"></span><span>Песни</span><em>для себя · по настроению</em>
+      </div>
+      <div class="live-row live" data-rhythm="30" data-last="20">
+        <span class="dot-live"></span><span>Сайт</span><em>опубликован</em>
+      </div>
+      <div class="live-row threshold">
+        <span class="dot-threshold"></span><span>На пороге</span><em>ещё не названо</em>
+      </div>
+      <div class="live-row idea" id="ideaRow">
+        <span class="dot-idea"></span><span>Проповедь о тревоге</span>
+        <button class="born-btn" id="bornBtn">оживить</button>
+      </div>
+      <p class="hint" style="position:static;transform:none;background:none;padding:12px 0 0;font-size:11.5px;color:#A2988A" id="liveHint">12 идей · 4 живут · 1 на пороге. Личное — не черновик.</p>
+      <p class="hint rhythm" id="liveRhythm">Свой ритм у каждой вещи: песни — без срока, диплом — две недели. Нажми на живую вещь, чтобы отметить пульс.</p>
     </div>
-    <button class="btn">Закрыть день · 30 секунд</button>
+
+    <div class="pane" id="pane-notes">
+      <h3>День</h3>
+      <div class="stats" style="padding:0 0 16px">
+        <div class="stat"><div class="ico">⚡</div><div class="val">72</div><div class="bar"><i style="width:72%;background:#D8A23F"></i></div><div class="lbl">дыхание</div></div>
+        <div class="stat"><div class="ico">🕯</div><div class="val">66</div><div class="bar"><i style="width:66%;background:#B08D67"></i></div><div class="lbl">тишина</div></div>
+        <div class="stat"><div class="ico">🎸</div><div class="val">81</div><div class="bar"><i style="width:81%;background:#C4674A"></i></div><div class="lbl">творчество</div></div>
+        <div class="stat"><div class="ico">🤝</div><div class="val">44</div><div class="bar"><i style="width:44%;background:#7E9270"></i></div><div class="lbl">близость</div></div>
+        <div class="stat"><div class="ico">🌱</div><div class="val" id="liveCount">4</div><div class="bar"><i id="liveBar" style="width:50%;background:#7E9270"></i></div><div class="lbl">живёт</div></div>
+      </div>
+      <div class="card">
+        <h2>Закрыть день</h2>
+        <div class="pills" id="pills">
+          <div class="pill on" onclick="toggle(this)"><i class="dot">✓</i><span class="t">зарядка</span></div>
+          <div class="pill on" onclick="toggle(this)"><i class="dot">✓</i><span class="t">читал план</span></div>
+          <div class="pill" onclick="toggle(this)"><i class="dot">✓</i><span class="t">без телефона после 23</span></div>
+        </div>
+        <div class="moods" id="moods">
+          <div class="m" onclick="mood(this)">😞</div><div class="m" onclick="mood(this)">😐</div>
+          <div class="m sel" onclick="mood(this)">🙂</div><div class="m" onclick="mood(this)">😌</div>
+          <div class="m" onclick="mood(this)">🤩</div>
+        </div>
+        <button class="btn">Закрыть день · 30 секунд</button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-verse">
+      <h3>Стих дня</h3>
+      <div class="card verse">
+        <div class="q">“</div>
+        <p>Придите ко Мне все труждающиеся и обременённые, и Я успокою вас.</p>
+        <div class="ref">Евангелие от Матфея 11:28 · Синодальный</div>
+        <a href="#">Открыть в Библии ↗</a>
+      </div>
+    </div>
   </div>
-
-  <div class="card verse">
-    <div class="q">“</div>
-    <p>Придите ко Мне все труждающиеся и обременённые, и Я успокою вас.</p>
-    <div class="ref">Евангелие от Матфея 11:28 · Синодальный</div>
-    <a href="#">Открыть в Библии ↗</a>
-  </div>
-
-  <div class="card">
-    <h2>Неделя</h2>
-    <div class="week" id="week"></div>
-  </div>
-
-
-
-  <nav class="tabbar">
-    <div class="tab on"><span class="ti">🏠</span>дом</div>
-    <div class="tab"><span class="ti">🗓</span>неделя</div>
-    <div class="tab"><span class="ti">🏅</span>полка</div>
-    <div class="tab"><span class="ti">📖</span>дневник</div>
-  </nav>
 </div>
 
 <script>
@@ -1025,26 +1131,58 @@
   }, 40);
 
   // ---------- кнопки ----------
-  const controls = $('controls');
-  Object.keys(ACT).forEach(key => {
-    const b = document.createElement('button');
-    b.textContent = ACT[key].label;
-    b.dataset.act = key;
-    controls.appendChild(b);
-  });
-
-
-  controls.addEventListener('click', e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    controls.querySelectorAll('button').forEach(b => b.classList.remove('on'));
-    btn.classList.add('on');
-    const act = btn.dataset.act;
+  // ---------- клики по комнате ----------
+  function actNow(act) {
+    if (!ACT[act]) return;
+    S.overrideUntil = S.t + 40;
     S.anchored = false;
     S.act = act;
     S.target = ACT[act].x;
-    S.overrideUntil = S.t + 30;
+    closeMenu();
+  }
+  document.querySelectorAll('.hot[data-act]').forEach(function (el) {
+    el.addEventListener('click', function () { actNow(el.dataset.act); });
   });
+
+  // ---------- панели ----------
+  const wrap = $('sheetWrap');
+  function openPane(name) {
+    wrap.classList.add('open');
+    document.querySelectorAll('.pane').forEach(function (p) {
+      p.classList.toggle('on', p.id === 'pane-' + name);
+    });
+  }
+  function closeSheet() { wrap.classList.remove('open'); }
+  document.querySelectorAll('.hot[data-panel]').forEach(function (el) {
+    el.addEventListener('click', function () { openPane(el.dataset.panel); });
+  });
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('sheetBackdrop').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  $('liveBadgeBtn').addEventListener('click', function () { openPane('live'); });
+
+  // ---------- меню человечка ----------
+  const charMenu = $('charMenu');
+  function closeMenu() { if (charMenu) charMenu.classList.remove('open'); }
+  $('charHot').addEventListener('click', function (e) {
+    e.stopPropagation();
+    charMenu.classList.toggle('open');
+  });
+  charMenu.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () { actNow(b.dataset.act); });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#charMenu') && !e.target.closest('#charHot')) closeMenu();
+  });
+
+  // подсветка человечка едет за ним
+  setInterval(function () {
+    const h = $('charHot');
+    if (!h) return;
+    h.style.left = ((S.char.x - 26) / 390 * 100).toFixed(2) + '%';
+  }, 200);
+
+  setTimeout(function () { const h = $('hint'); if (h) h.classList.add('fade'); }, 9000);
 
   // неделя по реальному календарю
   (function renderWeek() {
