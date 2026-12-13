@@ -244,6 +244,24 @@
     .hint{font-size:11px;bottom:70px}
     .badge{bottom:16px;right:16px}
   }
+
+  .pane-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px;font-weight:600}
+  .goals{display:flex;flex-direction:column}
+  .goal{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #F1E9DA;font-size:13px;line-height:1.35}
+  .goal:last-child{border-bottom:0}
+  .goal input[type=checkbox]{accent-color:#7E9270;margin:2px 0 0;flex:none;width:15px;height:15px}
+  .goal span{flex:1}
+  .goal.done span{text-decoration:line-through;color:#A2988A}
+  .goal .del{border:0;background:none;color:#C9BCA6;cursor:pointer;font:inherit;font-size:13px;padding:0 2px;line-height:1.2}
+  .goal .del:hover{color:#C4674A}
+  .goal-add{display:flex;gap:6px;margin-top:10px}
+  .goal-add input{flex:1;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#FBF7EE;color:var(--ink)}
+  .goal-add input:focus{outline:none;border-color:#C9A45E}
+  .goal-add button{border:1px solid #2E2922;background:#2E2922;color:#F6F0E4;border-radius:10px;padding:0 15px;font:inherit;font-size:16px;cursor:pointer}
+  .note{margin:12px 0 0;font-size:11.5px;color:#A2988A;line-height:1.45}
+  .carry{margin-top:10px;font-size:12px;color:#7A6A4E;background:#FBF3E3;border:1px solid #E7D9BE;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .carry.hidden{display:none}
+  .carry button{font:inherit;font-size:11.5px;border:1px solid #D8C8AE;background:#FFFDF7;border-radius:99px;padding:4px 10px;cursor:pointer}
   @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
@@ -623,9 +641,22 @@
     <div class="pane" id="pane-week">
       <h3>Неделя</h3>
       <div class="week" id="week"></div>
-      <p class="hint" style="position:static;transform:none;background:none;padding:14px 0 0;font-size:11.5px;color:#A2988A">
-        дни считаются сами, когда закрываешь день
-      </p>
+
+      <h2 class="pane-h">Цели недели</h2>
+      <div class="goals" id="weekGoals"></div>
+      <div class="goal-add">
+        <input id="weekInput" maxlength="90" placeholder="что сдвинуть на этой неделе">
+        <button id="weekAdd" aria-label="добавить">+</button>
+      </div>
+      <div class="carry hidden" id="carryBox"></div>
+
+      <h2 class="pane-h">Долгие</h2>
+      <div class="goals" id="longGoals"></div>
+      <div class="goal-add">
+        <input id="longInput" maxlength="90" placeholder="куда иду в этом году">
+        <button id="longAdd" aria-label="добавить">+</button>
+      </div>
+      <p class="note">Цель — не долг. Не сдвинулось — переносим, а не вычёркиваем.</p>
     </div>
 
     <div class="pane" id="pane-live">
@@ -644,10 +675,6 @@
       </div>
       <div class="live-row threshold">
         <span class="dot-threshold"></span><span>На пороге</span><em>ещё не названо</em>
-      </div>
-      <div class="live-row idea" id="ideaRow">
-        <span class="dot-idea"></span><span>Проповедь</span>
-        <button class="born-btn" id="bornBtn">оживить</button>
       </div>
       <p class="hint" style="position:static;transform:none;background:none;padding:12px 0 0;font-size:11.5px;color:#A2988A" id="liveHint">12 идей · 4 живут · 1 на пороге. Личное — не черновик.</p>
       <p class="hint rhythm" id="liveRhythm">Свой ритм у каждой вещи: песни — без срока, диплом — две недели. Нажми на живую вещь, чтобы отметить пульс.</p>
@@ -682,10 +709,11 @@
       <h3>Стих дня</h3>
       <div class="card verse">
         <div class="q">“</div>
-        <p>Придите ко Мне все труждающиеся и обременённые, и Я успокою вас.</p>
-        <div class="ref">Евангелие от Матфея 11:28 · Синодальный</div>
-        <a href="#">Открыть в Библии ↗</a>
+        <p id="verseText">Придите ко Мне все труждающиеся и обременённые, и Я успокою вас.</p>
+        <div class="ref" id="verseRef">Евангелие от Матфея 11:28 · Синодальный</div>
+        <a id="verseLink" href="https://www.bible.com/ru" target="_blank" rel="noopener">Открыть в Библии ↗</a>
       </div>
+      <p class="note">Синодальный перевод, меняется каждый день.</p>
     </div>
   </div>
 </div>
@@ -1244,6 +1272,125 @@
         '<div class="box' + (today ? ' today' : '') + '">' + (today ? 'сегодня' : '—') + '</div>' +
         '<div class="n">' + day.getDate() + '</div></div>';
     }).join('');
+  })();
+
+
+  // ---------- цели ----------
+  const GK = 'chelovechek.goals.v1';
+  function isoWeek(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    const wk = Math.ceil((((t - y0) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
+  }
+  function loadG() {
+    let g = null;
+    try { g = JSON.parse(localStorage.getItem(GK)); } catch (e) {}
+    if (!g || typeof g !== 'object') g = {};
+    if (!Array.isArray(g.week)) g.week = [];
+    if (!Array.isArray(g.long)) g.long = [];
+    if (!Array.isArray(g.carry)) g.carry = [];
+    return g;
+  }
+  let G = loadG();
+  const WK = isoWeek(new Date());
+  if (G.weekKey !== WK) {
+    G.carry = G.week.filter(function (x) { return !x.done; });
+    G.week = [];
+    G.weekKey = WK;
+  }
+  function saveG() { try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {} }
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function renderGoals() {
+    const w = $('weekGoals'), l = $('longGoals');
+    if (!w || !l) return;
+    w.innerHTML = G.week.map(function (g, i) {
+      return '<label class="goal' + (g.done ? ' done' : '') + '">' +
+        '<input type="checkbox" data-i="' + i + '"' + (g.done ? ' checked' : '') + '>' +
+        '<span>' + esc(g.text) + '</span>' +
+        '<button class="del" data-del="' + i + '" aria-label="убрать">✕</button></label>';
+    }).join('');
+    l.innerHTML = G.long.map(function (g, i) {
+      return '<div class="goal"><span>' + esc(g.text) + '</span>' +
+        '<button class="del" data-long="' + i + '" aria-label="убрать">✕</button></div>';
+    }).join('');
+    const cb = $('carryBox');
+    if (cb) {
+      if (G.carry.length) {
+        cb.classList.remove('hidden');
+        cb.innerHTML = '<span>С прошлой недели не сдвинулось: ' + G.carry.length +
+          '</span><button id="carryBtn">перенести</button>';
+      } else cb.classList.add('hidden');
+    }
+  }
+  if ($('weekAdd')) {
+    const addWeek = function () {
+      const el = $('weekInput'); const t = el.value.trim(); if (!t) return;
+      G.week.push({ text: t, done: false }); el.value = ''; saveG(); renderGoals();
+    };
+    const addLong = function () {
+      const el = $('longInput'); const t = el.value.trim(); if (!t) return;
+      G.long.push({ text: t }); el.value = ''; saveG(); renderGoals();
+    };
+    $('weekAdd').addEventListener('click', addWeek);
+    $('longAdd').addEventListener('click', addLong);
+    $('weekInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') addWeek(); });
+    $('longInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') addLong(); });
+    const pane = $('pane-week');
+    pane.addEventListener('change', function (e) {
+      const cb = e.target.closest('input[type=checkbox]');
+      if (!cb) return;
+      G.week[Number(cb.dataset.i)].done = cb.checked;
+      saveG(); renderGoals();
+    });
+    pane.addEventListener('click', function (e) {
+      const d = e.target.closest('[data-del]');
+      if (d) { G.week.splice(Number(d.dataset.del), 1); saveG(); renderGoals(); return; }
+      const dl = e.target.closest('[data-long]');
+      if (dl) { G.long.splice(Number(dl.dataset.long), 1); saveG(); renderGoals(); return; }
+      if (e.target.id === 'carryBtn') {
+        G.carry.forEach(function (c) { G.week.push({ text: c.text, done: false }); });
+        G.carry = []; saveG(); renderGoals();
+      }
+    });
+    renderGoals();
+  }
+
+  // ---------- стих дня ----------
+  const VERSES = ['john 3:16', 'psalms 23:1', 'isaiah 41:10', 'matthew 11:28',
+    'philippians 4:6', 'proverbs 3:5', 'romans 8:28', 'jeremiah 29:11',
+    'psalms 34:18', 'isaiah 40:31', 'matthew 6:34', '1 peter 5:7',
+    'psalms 119:105', 'joshua 1:9', 'romans 12:12', 'colossians 3:15',
+    'psalms 37:4', 'lamentations 3:22', 'psalms 46:1', 'philippians 4:13'];
+  function applyVerse(text, ref) {
+    const tEl = $('verseText'), rEl = $('verseRef'), lEl = $('verseLink');
+    if (!tEl) return;
+    tEl.textContent = text;
+    rEl.textContent = ref + ' · Синодальный';
+    lEl.href = 'https://www.bible.com/ru/search?q=' + encodeURIComponent(ref);
+  }
+  (async function loadVerse() {
+    const d = new Date();
+    const day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+    if (!$('verseText')) return;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('ch.verse.v1') || 'null'); } catch (e) {}
+    if (saved && saved.day === day && saved.text) { applyVerse(saved.text, saved.ref); return; }
+    const ref = VERSES[day % VERSES.length];
+    try {
+      const res = await fetch('https://bible-api.com/' + encodeURI(ref) + '?translation=synodal');
+      const j = await res.json();
+      if (j && j.text) {
+        applyVerse(j.text.trim(), j.reference);
+        try { localStorage.setItem('ch.verse.v1', JSON.stringify({ day: day, text: j.text.trim(), ref: j.reference })); } catch (e) {}
+      }
+    } catch (e) {}
   })();
 
   // ---------- отладка для проверок ----------
