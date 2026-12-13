@@ -1,0 +1,11 @@
+# личное — остаётся только на компьютере
+/index.html
+/CONCEPT.md
+/preview/
+/deploy.sh
+/dist/
+.DS_Store
+
+/.wrangler/
+/manifest.webmanifest
+/icon-*.png
