@@ -181,10 +181,10 @@
   html,body{height:100%;overflow:hidden}
   body{padding:0;margin:0;display:block;
     background:radial-gradient(120% 90% at 50% 10%,#F3E9D9 0%,#E7DAC5 55%,#DCCDB3 100%)}
-  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-  .frame{position:relative;width:min(100vw,150vh);height:min(66.667vw,100vh);
-    border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(60,44,28,.22)}
-  .room{display:block;width:100%;height:100%}
+  .stage{position:fixed;inset:0;overflow:hidden;background:#EBDFCD}
+  .frame{position:absolute;inset:0}
+  .room{position:absolute;display:block;left:0;top:0}
+  .tint{position:fixed;inset:0;background:#241F3A;opacity:0;pointer-events:none;z-index:2;transition:opacity 2s}
   .hot{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:16px;
     transition:background .15s,box-shadow .15s}
   .hot:hover{background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 2px rgba(196,103,74,.42)}
@@ -227,6 +227,16 @@
   .sheet h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
   .sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 14px;font-weight:400}
 
+  .goal-date{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#FBF7EE;color:#6E6456;width:132px}
+  .due{font-size:10.5px;color:#B08E5A;background:#FBF3E3;border-radius:99px;padding:2px 7px;flex:none;align-self:center;white-space:nowrap}
+  .thought{position:fixed;transform:translate(-50%,-100%);z-index:6;max-width:290px;
+    background:#FFFDF7;border:1px solid var(--line);border-radius:14px;padding:9px 13px;
+    font-size:12.5px;line-height:1.35;color:#3B342B;box-shadow:0 10px 26px rgba(46,41,34,.16);
+    opacity:0;transition:opacity .4s;pointer-events:none}
+  .thought::after{content:'';position:absolute;left:50%;bottom:-6px;width:11px;height:11px;
+    background:#FFFDF7;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    transform:translateX(-50%) rotate(45deg)}
+  .thought.on{opacity:1}
   .charmenu{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:15;
     display:none;gap:6px;background:#FFFDF7;border:1px solid var(--line);border-radius:16px;padding:8px;
     box-shadow:0 16px 40px rgba(46,41,34,.2)}
@@ -573,7 +583,6 @@
         </g>
       </g>
 
-      <rect id="nightTint" width="390" height="260" fill="#241F3A" opacity="0" pointer-events="none"/>
     
       <g id="calendar">
         <rect x="246" y="36" width="46" height="56" rx="4" fill="#FFFDF7" stroke="#E3D2B8"/>
@@ -593,24 +602,27 @@
         <circle cx="269.5" cy="72" r="3.4" fill="#C4674A"/>
       </g>
     </svg>
-    <button class="hot" data-act="sleep"   data-name="кровать"   style="left:2%;top:56.2%;width:24.1%;height:16.9%"></button>
-    <button class="hot" data-act="water"   data-name="цветок"    style="left:27.2%;top:47.7%;width:7.2%;height:13.1%"></button>
-    <button class="hot" data-act="gaze"    data-name="окно"      style="left:28.7%;top:10.8%;width:31.3%;height:48.5%"></button>
-    <button class="hot" data-act="eat"     data-name="кухня"     style="left:59.5%;top:61.5%;width:18.5%;height:16.9%"></button>
-    <button class="hot" data-act="tea"     data-name="чашка"     style="left:67.7%;top:61.5%;width:3.6%;height:4.6%"></button>
-    <button class="hot" data-act="film"    data-name="камера"    style="left:61%;top:61.2%;width:4.6%;height:5.4%"></button>
-    <button class="hot" data-act="work"    data-name="стол"      style="left:83.6%;top:66.2%;width:15.9%;height:6.9%"></button>
-    <button class="hot" data-act="work"    data-name="ноутбук"   style="left:87.7%;top:60%;width:7.7%;height:7.7%"></button>
-    <button class="hot" data-act="write"   data-name="стул"      style="left:78.5%;top:61.5%;width:5.6%;height:16.9%"></button>
-    <button class="hot" data-panel="live"  data-name="полка"     style="left:80.5%;top:43.8%;width:19%;height:10.8%"></button>
-    <button class="hot" data-act="guitar"  data-name="гитара"    style="left:12.8%;top:33.1%;width:10.8%;height:23.8%"></button>
-    <button class="hot" data-panel="week"  data-name="календарь" style="left:62.6%;top:12.3%;width:12.8%;height:24.6%"></button>
-    <button class="hot" data-panel="notes" data-name="блокнот"   style="left:10.8%;top:58.5%;width:5.1%;height:6.9%"></button>
-    <button class="hot" data-panel="verse" data-name="Библия"    style="left:25.1%;top:61.5%;width:6.2%;height:10%"></button>
-    <button class="hot" id="dogHot" data-act="pet" data-name="пёс" style="left:26%;top:72%;width:16%;height:12%"></button>
-    <button class="hot" id="charHot" data-name="он" style="left:38%;top:38%;width:13.3%;height:40%"></button>
+    <button class="hot" data-act="sleep"   data-name="кровать"   data-x="8"   data-y="146" data-w="94" data-h="44"></button>
+    <button class="hot" data-act="water"   data-name="цветок"    data-x="106" data-y="124" data-w="28" data-h="34"></button>
+    <button class="hot" data-act="gaze"    data-name="окно"      data-x="112" data-y="28"  data-w="122" data-h="126"></button>
+    <button class="hot" data-act="eat"     data-name="кухня"     data-x="232" data-y="160" data-w="72" data-h="44"></button>
+    <button class="hot" data-act="tea"     data-name="чашка"     data-x="264" data-y="160" data-w="15" data-h="12"></button>
+    <button class="hot" data-act="film"    data-name="камера"    data-x="237" data-y="158" data-w="19" data-h="15"></button>
+    <button class="hot" data-act="work"    data-name="стол"      data-x="326" data-y="172" data-w="62" data-h="18"></button>
+    <button class="hot" data-act="work"    data-name="ноутбук"   data-x="341" data-y="155" data-w="31" data-h="21"></button>
+    <button class="hot" data-act="write"   data-name="стул"      data-x="305" data-y="160" data-w="23" data-h="44"></button>
+    <button class="hot" data-panel="live"  data-name="полка"     data-x="314" data-y="114" data-w="76" data-h="28"></button>
+    <button class="hot" data-act="guitar"  data-name="гитара"    data-x="50"  data-y="86"  data-w="42" data-h="62"></button>
+    <button class="hot" data-panel="week"  data-name="календарь" data-x="244" data-y="32"  data-w="50" data-h="64"></button>
+    <button class="hot" data-panel="notes" data-name="блокнот"   data-x="42"  data-y="152" data-w="20" data-h="18"></button>
+    <button class="hot" data-panel="verse" data-name="Библия"    data-x="98"  data-y="160" data-w="24" data-h="26"></button>
+    <button class="hot" id="dogHot" data-act="pet" data-name="пёс" data-x="100" data-y="176" data-w="52" data-h="28"></button>
+    <button class="hot" id="charHot" data-name="он" data-x="134" data-y="100" data-w="52" data-h="104"></button>
   </div>
 </div>
+</div>
+
+<div class="tint" id="tint"></div>
 
 <div class="top">
   <div>
@@ -625,6 +637,8 @@
 
 <button class="badge" id="liveBadgeBtn"><b id="liveBadge">4</b><span>живёт</span></button>
 <div class="hint" id="hint">нажми на предмет — он пойдёт и сделает</div>
+
+<div class="thought" id="thought"><span id="thoughtText"></span></div>
 
 <div class="charmenu" id="charMenu">
   <button data-act="wake">потянуться</button>
@@ -654,6 +668,7 @@
       <div class="goals" id="longGoals"></div>
       <div class="goal-add">
         <input id="longInput" maxlength="90" placeholder="куда иду в этом году">
+        <input type="date" id="longDate" class="goal-date" aria-label="срок">
         <button id="longAdd" aria-label="добавить">+</button>
       </div>
       <p class="note">Цель — не долг. Не сдвинулось — переносим, а не вычёркиваем.</p>
@@ -805,7 +820,7 @@
     $('moon').style.opacity = night ? 1 : 0;
     $('winGlow').setAttribute('opacity', L.d > .5 ? .75 : .25);
     $('laptopGlow').setAttribute('opacity', L.n > .4 ? .45 : .2);
-    $('nightTint').setAttribute('opacity', (L.n * 0.32).toFixed(2));
+    const t = $('tint'); if (t) t.style.opacity = (L.n * 0.34).toFixed(2);
   }
 
   // ---------- библиотека движений ----------
@@ -1232,14 +1247,50 @@
     if (!e.target.closest('#charMenu') && !e.target.closest('#charHot')) closeMenu();
   });
 
+  // раскладка комнаты: цвет на весь экран, зоны точно по вещам
+  const roomEl = $('room');
+  function placeHot(el, x, y, w, h) {
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+  }
+  let VIEW = { s: 1, ox: 0, oy: 0 };
+  function layout() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const s = (W / H > 1.5) ? W / 390 : Math.min(W / 390, H / 260);
+    const ox = (W - 390 * s) / 2, oy = (H - 260 * s) / 2;
+    VIEW = { s: s, ox: ox, oy: oy };
+    roomEl.style.width = (390 * s) + 'px';
+    roomEl.style.height = (260 * s) + 'px';
+    roomEl.style.left = ox + 'px';
+    roomEl.style.top = oy + 'px';
+    document.querySelectorAll('.hot[data-x]').forEach(function (el) {
+      placeHot(el,
+        ox + Number(el.dataset.x) * s, oy + Number(el.dataset.y) * s,
+        Number(el.dataset.w) * s, Number(el.dataset.h) * s);
+    });
+    updateHeads();
+  }
+  function updateHeads() {
+    const c = $('charHot'), d = $('dogHot');
+    if (c) { c.style.left = (VIEW.ox + (S.char.x - 26) * VIEW.s) + 'px';
+             c.style.width = (52 * VIEW.s) + 'px';
+             c.style.top = (VIEW.oy + 100 * VIEW.s) + 'px';
+             c.style.height = (104 * VIEW.s) + 'px'; }
+    const th = $('thought');
+    if (th) {
+      th.style.left = (VIEW.ox + S.char.x * VIEW.s) + 'px';
+      th.style.top = (VIEW.oy + 97 * VIEW.s) + 'px';
+    }
+    if (d) { d.style.left = (VIEW.ox + (S.dog.x - 26) * VIEW.s) + 'px';
+             d.style.width = (52 * VIEW.s) + 'px';
+             d.style.top = (VIEW.oy + 176 * VIEW.s) + 'px';
+             d.style.height = (28 * VIEW.s) + 'px'; }
+  }
+  window.addEventListener('resize', layout);
+  layout();
+
   // подсветка человечка едет за ним
-  setInterval(function () {
-    const h = $('charHot');
-    if (!h) return;
-    h.style.left = ((S.char.x - 26) / 390 * 100).toFixed(2) + '%';
-    const d = $('dogHot');
-    if (d) d.style.left = ((S.dog.x - 26) / 390 * 100).toFixed(2) + '%';
-  }, 200);
+  setInterval(updateHeads, 200);
 
   const tip = document.createElement('div');
   tip.className = 'tip';
@@ -1302,6 +1353,10 @@
     G.weekKey = WK;
   }
   function saveG() { try { localStorage.setItem(GK, JSON.stringify(G)); } catch (e) {} }
+  function fmtDate(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  }
   function esc(t) {
     return String(t).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -1317,7 +1372,8 @@
         '<button class="del" data-del="' + i + '" aria-label="убрать">✕</button></label>';
     }).join('');
     l.innerHTML = G.long.map(function (g, i) {
-      return '<div class="goal"><span>' + esc(g.text) + '</span>' +
+      const due = g.due ? '<span class="due">до ' + fmtDate(g.due) + '</span>' : '';
+      return '<div class="goal"><span>' + esc(g.text) + '</span>' + due +
         '<button class="del" data-long="' + i + '" aria-label="убрать">✕</button></div>';
     }).join('');
     const cb = $('carryBox');
@@ -1336,7 +1392,10 @@
     };
     const addLong = function () {
       const el = $('longInput'); const t = el.value.trim(); if (!t) return;
-      G.long.push({ text: t }); el.value = ''; saveG(); renderGoals();
+      const dd = $('longDate');
+      G.long.push({ text: t, due: dd ? dd.value : '' });
+      el.value = ''; if (dd) dd.value = '';
+      saveG(); renderGoals();
     };
     $('weekAdd').addEventListener('click', addWeek);
     $('longAdd').addEventListener('click', addLong);
@@ -1361,6 +1420,50 @@
     });
     renderGoals();
   }
+
+  // ---------- мысли о дедлайнах ----------
+  function weekEndDate() {
+    const d = new Date();
+    const idx = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() + (6 - idx));
+    d.setHours(23, 59, 0, 0);
+    return d;
+  }
+  function upcoming() {
+    const out = [];
+    const we = weekEndDate();
+    G.week.forEach(function (g) { if (!g.done) out.push({ text: g.text, due: we }); });
+    G.long.forEach(function (g) {
+      if (g.due && !g.done) out.push({ text: g.text, due: new Date(g.due + 'T23:59:00') });
+    });
+    return out.filter(function (x) { return daysLeft(x.due) <= 2; });
+  }
+  function daysLeft(due) {
+    const a = new Date(); a.setHours(0, 0, 0, 0);
+    const b = new Date(due); b.setHours(0, 0, 0, 0);
+    return Math.round((b - a) / 86400000);
+  }
+  function urgencyText(x) {
+    const days = daysLeft(x.due);
+    if (days < 0) return 'просрочено на ' + (-days) + ' дн';
+    if (days === 0) return 'срок сегодня';
+    if (days === 1) return 'срок завтра';
+    return 'срок через ' + days + ' дн';
+  }
+  let thinkTimer = null;
+  function showThought() {
+    const el = $('thought'), tx = $('thoughtText');
+    if (!el || !tx) return;
+    const list = upcoming();
+    if (!list.length) { el.classList.remove('on'); return; }
+    const item = list[Math.floor(Math.random() * list.length)];
+    tx.textContent = '«' + item.text + '» — ' + urgencyText(item);
+    el.classList.add('on');
+    clearTimeout(thinkTimer);
+    thinkTimer = setTimeout(function () { el.classList.remove('on'); }, 6500);
+  }
+  setInterval(showThought, 15000);
+  setTimeout(showThought, 6000);
 
   // ---------- стих дня ----------
   const VERSES = [
