@@ -746,6 +746,7 @@
                   bookEmpty: $('propBook'), can: $('propCan'), spoon: $('propSpoon'),
                   phones: $('phones'), notebook: $('propNotebook'), cam: $('propCam') };
 
+  const SITE_V = '1797186549';
   const FLOOR = 204, SPEED = 62, MIN_PER_SEC = 6;
   const rad = d => d * Math.PI / 180;
   const L1 = 18, L2 = 18;              // бедро и голень
@@ -1562,6 +1563,16 @@
     document.querySelectorAll('#moods .m').forEach(m => m.classList.remove('sel'));
     el.classList.add('sel');
   };
+  // если на сервере новее — перезагружаемся на свежую копию
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.v && j.v !== SITE_V) location.replace(location.pathname + '?v=' + j.v);
+      })
+      .catch(function () {});
+  } catch (e) {}
+
   setInterval(() => {
     const eye = $('eye');
     if (!eye) return;
