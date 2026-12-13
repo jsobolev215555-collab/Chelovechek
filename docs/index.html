@@ -1363,11 +1363,12 @@
   }
 
   // ---------- стих дня ----------
-  const VERSES = ['john 3:16', 'psalms 23:1', 'isaiah 41:10', 'matthew 11:28',
-    'philippians 4:6', 'proverbs 3:5', 'romans 8:28', 'jeremiah 29:11',
-    'psalms 34:18', 'isaiah 40:31', 'matthew 6:34', '1 peter 5:7',
-    'psalms 119:105', 'joshua 1:9', 'romans 12:12', 'colossians 3:15',
-    'psalms 37:4', 'lamentations 3:22', 'psalms 46:1', 'philippians 4:13'];
+  const VERSES = [
+    [19, 23, 1], [19, 46, 1], [40, 11, 28], [43, 3, 16], [23, 41, 10], [50, 4, 6],
+    [45, 8, 28], [24, 29, 11], [19, 34, 18], [23, 40, 31], [40, 6, 34], [60, 5, 7],
+    [19, 119, 105], [6, 1, 9], [45, 12, 12], [51, 3, 15], [19, 37, 4], [25, 3, 22],
+    [20, 3, 5], [50, 4, 13]
+  ];
   function applyVerse(text, ref) {
     const tEl = $('verseText'), rEl = $('verseRef'), lEl = $('verseLink');
     if (!tEl) return;
@@ -1384,11 +1385,13 @@
     if (saved && saved.day === day && saved.text) { applyVerse(saved.text, saved.ref); return; }
     const ref = VERSES[day % VERSES.length];
     try {
-      const res = await fetch('https://bible-api.com/' + encodeURI(ref) + '?translation=synodal');
+      const res = await fetch('https://api.getbible.net/v2/synodal/' + ref[0] + '/' + ref[1] + '.json');
       const j = await res.json();
-      if (j && j.text) {
-        applyVerse(j.text.trim(), j.reference);
-        try { localStorage.setItem('ch.verse.v1', JSON.stringify({ day: day, text: j.text.trim(), ref: j.reference })); } catch (e) {}
+      const v = (j.verses || []).find(function (x) { return x.verse === ref[2]; });
+      if (v && v.text) {
+        const text = v.text.trim();
+        applyVerse(text, v.name);
+        try { localStorage.setItem('ch.verse.v1', JSON.stringify({ day: day, text: text, ref: v.name })); } catch (e) {}
       }
     } catch (e) {}
   })();
