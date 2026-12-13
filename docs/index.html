@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Человечек — живая комната</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Маленькая жизнь, которая идёт параллельно твоей. Прототип.">
 <meta name="theme-color" content="#F6F0E4">
 <link rel="manifest" href="manifest.webmanifest">
@@ -183,10 +184,10 @@
 
   <div class="topbar">
     <div>
-      <div class="date">четверг, 13 декабря</div>
+      <div class="date" id="dateLine">сегодня</div>
       <h1 id="greet">Доброе утро</h1>
     </div>
-    <div class="streak"><b>6</b><span>дней</span></div>
+    <div class="streak"><b id="liveBadge">4</b><span>живёт</span></div>
   </div>
 
   <div class="scene">
@@ -554,41 +555,12 @@
     <a href="#">Открыть в Библии ↗</a>
   </div>
 
-  <div class="events">
-    <h2>Что было</h2>
-    <div class="ev">
-      <div class="av a">🏠</div>
-      <div><p>К тебе зашли 14 человек. Один читал про тревогу четыре минуты. Я поставил чайник.</p><time>сегодня, 18:40 · сайт</time></div>
-    </div>
-    <div class="ev">
-      <div class="av b">🎧</div>
-      <div><p>В наушниках: Молчат Дома — Судно. Хороший вечер для тишины.</p><time>сегодня, 17:12 · музыка</time></div>
-    </div>
-    <div class="ev">
-      <div class="av c">🐕</div>
-      <div><p>Ты сегодня молчал. Это тоже было делом. Я лежал рядом и не мешал.</p><time>вчера, 23:40</time></div>
-    </div>
-  </div>
-
   <div class="card">
     <h2>Неделя</h2>
-    <div class="week">
-      <div class="day"><div class="w">пн</div><div class="box full">✓</div><div class="n">7</div></div>
-      <div class="day"><div class="w">вт</div><div class="box full">✓</div><div class="n">8</div></div>
-      <div class="day"><div class="w">ср</div><div class="box half">·</div><div class="n">9</div></div>
-      <div class="day"><div class="w">чт</div><div class="box today">сегодня</div><div class="n">10</div></div>
-      <div class="day"><div class="w">пт</div><div class="box">—</div><div class="n">11</div></div>
-      <div class="day"><div class="w">сб</div><div class="box">—</div><div class="n">12</div></div>
-      <div class="day"><div class="w">вс</div><div class="box">—</div><div class="n">13</div></div>
-    </div>
+    <div class="week" id="week"></div>
   </div>
 
-  <div class="ach">
-    <div class="medal">🕯</div>
-    <div><b>Тихая неделя</b><small>7 дней чтения подряд · открывается сцена со свечой</small></div>
-  </div>
 
-  </div>
 
   <nav class="tabbar">
     <div class="tab on"><span class="ti">🏠</span>дом</div>
@@ -640,34 +612,17 @@
   };
 
   const SCHEDULE = [
-    [400, 430, 'wake'],
-    [430, 460, 'sport'],
-    [460, 480, 'water'],
-    [480, 510, 'eat'],
-    [510, 600, 'work'],
-    [600, 630, 'cook'],
-    [630, 660, 'eat'],
-    [660, 700, 'walk'],
-    [700, 730, 'read'],
-    [730, 760, 'write'],
-    [760, 830, 'work'],
-    [830, 860, 'guitar'],
-    [860, 880, 'pet'],
-    [880, 900, 'walk'],
-    [900, 930, 'eat'],
-    [930, 950, 'pray'],
-    [950, 990, 'read'],
-    [990, 1020, 'gaze'],
-    [1020, 1040, 'music'],
-    [1040, 1070, 'tea'],
-    [1070, 1100, 'dance'],
-    [1090, 1440, 'sleep'],
-    [0, 400, 'sleep']
+    [0, 400, 'sleep'], [400, 420, 'wake'], [420, 445, 'sport'], [445, 460, 'water'],
+    [460, 490, 'eat'], [490, 720, 'work'], [720, 760, 'cook'], [760, 790, 'eat'],
+    [790, 810, 'walk'], [810, 840, 'read'], [840, 1020, 'work'], [1020, 1050, 'guitar'],
+    [1050, 1070, 'pet'], [1070, 1090, 'walk'], [1090, 1130, 'eat'], [1130, 1150, 'pray'],
+    [1150, 1200, 'read'], [1200, 1260, 'gaze'], [1260, 1290, 'music'], [1290, 1320, 'tea'],
+    [1320, 1350, 'dance'], [1350, 1440, 'sleep']
   ];
 
+  const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
   const S = {
-    minutes: 6 * 60 + 50,
-    auto: true,
+    minutes: nowMin(),
     act: 'wake',
     target: 112,
     char: { x: 112, dir: 1, walking: false, lying: false },
@@ -1028,13 +983,16 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     S.t += dt;
-    S.minutes += dt * MIN_PER_SEC;
-    if (S.minutes >= 1440) S.minutes -= 1440;
+    const nowD = new Date();
+    S.minutes = nowD.getHours() * 60 + nowD.getMinutes() + nowD.getSeconds() / 60;
 
     if (S.t < (S.celebrateUntil || 0)) {
       S.act = 'celebrate';
       nowAct.textContent = 'радуется';
-    } else if (S.auto) {
+    } else if (S.t < (S.overrideUntil || 0)) {
+      nowAct.textContent = ACT[S.act].label;
+    } else {
+      S.overrideUntil = 0;
       let seg = SCHEDULE[SCHEDULE.length - 1];
       for (const s of SCHEDULE) if (S.minutes >= s[0] && S.minutes < s[1]) { seg = s; break; }
       if (S.act !== seg[2] || !S.anchored) {
@@ -1043,18 +1001,17 @@
         S.anchored = true;
       }
       nowAct.textContent = ACT[seg[2]].label;
-    } else {
-      if (S.act === 'celebrate') {
-        S.act = S.actBefore || 'gaze';
-        S.target = ACT[S.act].x;
-      }
-      nowAct.textContent = ACT[S.act].label;
     }
 
-    const hh = String(Math.floor(S.minutes / 60)).padStart(2, '0');
-    const mm = String(Math.floor(S.minutes % 60)).padStart(2, '0');
-    clockEl.textContent = hh + ':' + mm;
-    greet.textContent = (S.minutes < 300 || S.minutes > 1080 ? 'Добрый вечер' : 'Доброе утро') + ' ';
+    clockEl.textContent =
+      String(nowD.getHours()).padStart(2, '0') + ':' + String(nowD.getMinutes()).padStart(2, '0');
+    const hr = nowD.getHours();
+    const part = hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
+    greet.textContent = part + '';
+    if (S.dayKey !== nowD.getDate()) {
+      S.dayKey = nowD.getDate();
+      $('dateLine').textContent = nowD.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
 
     paintLight();
     updateChar(dt);
@@ -1075,11 +1032,7 @@
     b.dataset.act = key;
     controls.appendChild(b);
   });
-  const autoBtn = document.createElement('button');
-  autoBtn.textContent = 'авто';
-  autoBtn.dataset.act = 'auto';
-  autoBtn.className = 'on';
-  controls.appendChild(autoBtn);
+
 
   controls.addEventListener('click', e => {
     const btn = e.target.closest('button');
@@ -1087,12 +1040,27 @@
     controls.querySelectorAll('button').forEach(b => b.classList.remove('on'));
     btn.classList.add('on');
     const act = btn.dataset.act;
-    if (act === 'auto') { S.auto = true; S.anchored = false; return; }
-    S.auto = false;
     S.anchored = false;
     S.act = act;
     S.target = ACT[act].x;
+    S.overrideUntil = S.t + 30;
   });
+
+  // неделя по реальному календарю
+  (function renderWeek() {
+    const el = $('week'), d = new Date();
+    const names = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+    const monday = new Date(d);
+    monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    el.innerHTML = names.map(function (n, i) {
+      const day = new Date(monday);
+      day.setDate(monday.getDate() + i);
+      const today = day.toDateString() === d.toDateString();
+      return '<div class="day"><div class="w">' + n + '</div>' +
+        '<div class="box' + (today ? ' today' : '') + '">' + (today ? 'сегодня' : '—') + '</div>' +
+        '<div class="n">' + day.getDate() + '</div></div>';
+    }).join('');
+  })();
 
   // ---------- отладка для проверок ----------
   window.__force = (name, x) => {
