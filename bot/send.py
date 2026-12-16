@@ -5,6 +5,7 @@ import os, sys, json, random, datetime, urllib.request, urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = os.environ.get("BOT_TOKEN", "")
 CHAT = os.environ.get("CHAT_ID", "")
+SITE = os.environ.get("SITE_URL", "https://jsobolev215555-collab.github.io/Chelovechek/")
 
 
 def api(method, data=None):
@@ -33,18 +34,21 @@ def compose(now):
     data = json.load(open(os.path.join(HERE, "content.json"), encoding="utf-8"))
     if now.month == 12 and now.day >= 20:
         q = pick(data["year_end"])
-        return f"🕯 Итоги года. Вопрос {now.day - 19}.\n\n{q}"
+        return f"🕯 Итоги года. Вопрос {now.day - 19}.\n\n{q}\n\nСайт: {SITE}?panel=week"
     if now.day == 1:
         q = pick(data["monthly"])
         return f"🌒 Начало месяца. {data['months'][now.month - 1]}.\n\n{q}"
     if now.weekday() == 6:
         w = pick(data["weekly"])
         return (f"🕯 Воскресный вечер.\n\nНеделя «{w['theme']}».\n\n"
-                f"Практика: {w['practice']}.\n\n{w['question']}\n\n{w['verse']}")
+                f"Практика: {w['practice']}.\n\n{w['question']}\n\n{w['verse']}\n\n"
+                f"Цели на неделю и отметки: {SITE}?panel=week")
     if now.month == 1 and now.day <= 5:
         q = pick(data["goals"])
-        return f"🌟 Новый год. {q}"
+        return f"🌟 Новый год. {q}\n\nПоставь цель на сайте: {SITE}?panel=week"
     d = pick(data["daily"])
+    if d.get("type") == "reflect":
+        return f"🌙 Добрый вечер.\n\n{d['q']}\n\nОтветь себе — мне не нужно видеть ответ."
     return (f"🌙 Добрый вечер.\n\nПрактика: {d['p']}.\n\nВопрос: {d['q']}\n\n"
             "Ответь себе — мне не нужно видеть ответ.")
 

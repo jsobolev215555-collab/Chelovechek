@@ -260,6 +260,10 @@
   .goal{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #F1E9DA;font-size:13px;line-height:1.35}
   .goal:last-child{border-bottom:0}
   .goal input[type=checkbox]{accent-color:#7E9270;margin:2px 0 0;flex:none;width:15px;height:15px}
+  .goal .st{width:22px;height:22px;border-radius:50%;border:1.5px solid #C9BCA6;background:#FFFDF7;
+    display:grid;place-items:center;font-size:12px;cursor:pointer;flex:none;color:#B3A68F;padding:0;line-height:1}
+  .goal .st.doing{border-color:#C9A45E;color:#B08E5A;background:#FBF3E3}
+  .goal .st.done{background:#7E9270;border-color:#7E9270;color:#fff}
   .goal span{flex:1}
   .goal.done span{text-decoration:line-through;color:#A2988A}
   .goal .del{border:0;background:none;color:#C9BCA6;cursor:pointer;font:inherit;font-size:13px;padding:0 2px;line-height:1.2}
@@ -746,7 +750,7 @@
                   bookEmpty: $('propBook'), can: $('propCan'), spoon: $('propSpoon'),
                   phones: $('phones'), notebook: $('propNotebook'), cam: $('propCam') };
 
-  const SITE_V = '1797186549';
+  const SITE_V = '1797448893';
   const FLOOR = 204, SPEED = 62, MIN_PER_SEC = 6;
   const rad = d => d * Math.PI / 180;
   const L1 = 18, L2 = 18;              // бедро и голень
@@ -1308,6 +1312,11 @@
     el.addEventListener('mouseleave', function () { tip.classList.remove('on'); });
   });
 
+  try {
+    const pp = new URLSearchParams(location.search).get('panel');
+    if (pp) setTimeout(function () { openPane(pp); }, 50);
+  } catch (e) {}
+
   setTimeout(function () { const h = $('hint'); if (h) h.classList.add('fade'); }, 9000);
 
   // неделя по реальному календарю
@@ -1363,14 +1372,17 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  const ST = { todo: '○', doing: '◐', done: '✓' };
+  function goalStatus(g) { return g.status || (g.done ? 'done' : 'todo'); }
   function renderGoals() {
     const w = $('weekGoals'), l = $('longGoals');
     if (!w || !l) return;
     w.innerHTML = G.week.map(function (g, i) {
-      return '<label class="goal' + (g.done ? ' done' : '') + '">' +
-        '<input type="checkbox" data-i="' + i + '"' + (g.done ? ' checked' : '') + '>' +
+      const st = goalStatus(g);
+      return '<div class="goal ' + st + '">' +
+        '<button class="st st-' + st + '" data-cycle="' + i + '" aria-label="статус">' + ST[st] + '</button>' +
         '<span>' + esc(g.text) + '</span>' +
-        '<button class="del" data-del="' + i + '" aria-label="убрать">✕</button></label>';
+        '<button class="del" data-del="' + i + '" aria-label="убрать">✕</button></div>';
     }).join('');
     l.innerHTML = G.long.map(function (g, i) {
       const due = g.due ? '<span class="due">до ' + fmtDate(g.due) + '</span>' : '';
@@ -1403,13 +1415,15 @@
     $('weekInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') addWeek(); });
     $('longInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') addLong(); });
     const pane = $('pane-week');
-    pane.addEventListener('change', function (e) {
-      const cb = e.target.closest('input[type=checkbox]');
-      if (!cb) return;
-      G.week[Number(cb.dataset.i)].done = cb.checked;
-      saveG(); renderGoals();
-    });
     pane.addEventListener('click', function (e) {
+      const cy = e.target.closest('[data-cycle]');
+      if (cy) {
+        const i = Number(cy.dataset.cycle), g = G.week[i];
+        const s0 = goalStatus(g);
+        g.status = s0 === 'todo' ? 'doing' : s0 === 'doing' ? 'done' : 'todo';
+        delete g.done;
+        saveG(); renderGoals(); return;
+      }
       const d = e.target.closest('[data-del]');
       if (d) { G.week.splice(Number(d.dataset.del), 1); saveG(); renderGoals(); return; }
       const dl = e.target.closest('[data-long]');
@@ -1433,7 +1447,7 @@
   function upcoming() {
     const out = [];
     const we = weekEndDate();
-    G.week.forEach(function (g) { if (!g.done) out.push({ text: g.text, due: we }); });
+    G.week.forEach(function (g) { if (goalStatus(g) !== 'done') out.push({ text: g.text, due: we }); });
     G.long.forEach(function (g) {
       if (g.due && !g.done) out.push({ text: g.text, due: new Date(g.due + 'T23:59:00') });
     });
