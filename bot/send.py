@@ -33,13 +33,20 @@ def compose(now):
     data = json.load(open(os.path.join(HERE, "content.json"), encoding="utf-8"))
     if now.month == 12 and now.day >= 20:
         q = pick(data["year_end"])
-        return f"🌙 Вечер.\n\nИтоги года. Вопрос {now.day - 19}.\n\n{q}"
+        return f"🕯 Итоги года. Вопрос {now.day - 19}.\n\n{q}"
+    if now.day == 1:
+        q = pick(data["monthly"])
+        return f"🌒 Начало месяца. {data['months'][now.month - 1]}.\n\n{q}"
     if now.weekday() == 6:
         w = pick(data["weekly"])
         return (f"🕯 Воскресный вечер.\n\nНеделя «{w['theme']}».\n\n"
-                f"{w['text']}\n\n{w['verse']}\n\nНачни новую неделю с одной ясной мысли.")
-    q = pick(data["daily"])
-    return f"🌙 Добрый вечер.\n\n{q}\n\nОтветь себе — мне не нужно видеть ответ."
+                f"Практика: {w['practice']}.\n\n{w['question']}\n\n{w['verse']}")
+    if now.month == 1 and now.day <= 5:
+        q = pick(data["goals"])
+        return f"🌟 Новый год. {q}"
+    d = pick(data["daily"])
+    return (f"🌙 Добрый вечер.\n\nПрактика: {d['p']}.\n\nВопрос: {d['q']}\n\n"
+            "Ответь себе — мне не нужно видеть ответ.")
 
 
 def main():
