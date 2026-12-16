@@ -30,6 +30,14 @@ def pick(seq):
     return seq[datetime.date.today().toordinal() % len(seq)]
 
 
+def compose_morning(now):
+    data = json.load(open(os.path.join(HERE, "morning.json"), encoding="utf-8"))
+    q = pick(data["quotes"])
+    d = pick(data["deeds"])
+    return (f"☀️ Доброе утро.\n\n«{q['text']}»\n— {q['ref']}\n\n"
+            f"Дело дня, если захочется: {d}.")
+
+
 def compose(now):
     data = json.load(open(os.path.join(HERE, "content.json"), encoding="utf-8"))
     if now.month == 12 and now.day >= 20:
@@ -55,7 +63,7 @@ def compose(now):
 
 def main():
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
-    text = compose(now)
+    text = compose_morning(now) if "--morning" in sys.argv else compose(now)
     if "--dry" in sys.argv:
         print(text)
         return
